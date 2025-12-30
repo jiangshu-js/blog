@@ -1,0 +1,104 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: blog-system
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/blog?characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+    type: com.alibaba.druid.pool.DruidDataSource
+
+    druid:
+      # 连接池配置
+      initial-size: 5
+      max-active: 20
+      min-idle: 5
+      max-wait: 60000
+
+      # 连接测试配置
+      validation-query: SELECT 1
+      validation-query-timeout: 30000
+      test-on-borrow: false
+      test-on-return: false
+      test-while-idle: true
+
+      # 连接池维护配置
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+
+      # 配置 PreparedStatement 缓存
+      pool-prepared-statements: true
+      max-pool-prepared-statement-per-connection-size: 20
+
+      # 过滤器配置
+      filters: stat,wall
+      filter:
+        stat:
+          enabled: true
+          db-type: mysql
+          log-slow-sql: true
+          slow-sql-millis: 1000
+        wall:
+          enabled: true
+          db-type: mysql
+
+
+  # Spring Session 配置（使用内存Session）
+  session:
+    timeout: 1800  # 30分钟
+    store-type: none  # 使用内存Session
+
+# MyBatis Plus 配置
+mybatis-plus:
+  # 实体类扫描包路径
+  type-aliases-package: com.example.entity
+  # XML 映射文件路径
+  mapper-locations: classpath:mapper/**/*.xml
+  # 全局配置
+  global-config:
+    db-config:
+      # 主键类型: AUTO-数据库ID自增, INPUT-用户输入ID, ID_WORKER-全局唯一ID, UUID-全局唯一UUID
+      id-type: auto
+      # 逻辑删除配置
+      logic-delete-field: is_deleted  # 逻辑删除字段名
+      logic-delete-value: 1           # 逻辑已删除值(默认为 1)
+      logic-not-delete-value: 0       # 逻辑未删除值(默认为 0)
+      # 字段策略
+      insert-strategy: not_null       # 插入策略
+      update-strategy: not_null       # 更新策略
+      # 表名前缀
+      table-prefix: t_
+  # MyBatis配置
+  configuration:
+    # 是否开启自动驼峰命名规则映射
+    map-underscore-to-camel-case: true
+    # 全局地开启或关闭配置文件中的所有映射器已经配置的任何缓存
+    cache-enabled: true
+    # 配置JdbcTypeForNull，Oracle数据库必须配置
+    jdbc-type-for-null: null
+    # 日志实现
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 输出SQL日志
+
+  # 配置类型处理器包路径
+  type-handlers-package: com.js.handler
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    org.springframework: WARN
+    org.springframework.jdbc: DEBUG    # SQL日志
+    com.baomidou.mybatisplus: DEBUG    # MyBatis Plus日志
+    com.js: DEBUG                      # 项目包日志
+    com.js.mapper: DEBUG               # Mapper层日志
+
+  file:
+    name: logs/blog.log
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
